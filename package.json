@@ -1,6 +1,6 @@
 {
   "name": "decky-awaken",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Decky Loader plugin that wakes your PC from your Steam Deck with Wake-on-LAN, at home or from anywhere with Tailscale, and shows whether it's on. Nothing to install on the PC.",
   "keywords": [
