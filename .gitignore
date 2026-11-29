@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Editors and OS files
+.idea/
+.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs and secrets
+*.log
+.env

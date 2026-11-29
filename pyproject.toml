@@ -1,0 +1,11 @@
+# Tooling configuration only. The plugin itself has no Python dependencies:
+# Decky Loader runs main.py with its own bundled interpreter.
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Type stub copied unchanged from the Decky plugin template.
+extend-exclude = ["decky.pyi"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

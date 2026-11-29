@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Oldest and newest Python versions shipped with recent Decky Loader releases.
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Lint
+        run: pipx run --spec ruff==0.17.6 ruff check . && pipx run --spec ruff==0.17.6 ruff format --check .
+      - name: Test
+        run: python -m unittest discover -s tests -t . -v
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deck-wol
+          path: out/deck-wol.zip
