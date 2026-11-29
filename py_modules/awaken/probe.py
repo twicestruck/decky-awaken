@@ -22,13 +22,12 @@ import ipaddress
 import socket
 from dataclasses import dataclass
 
+from .network import lookup_neighbor_mac
+
 # SMB, Remote Desktop, SSH and Steam Remote Play. Any of them answering is enough.
 PROBE_PORTS = (445, 3389, 22, 27036)
 CONNECT_TIMEOUT = 1.5
 RESOLVE_TIMEOUT = 3.0
-
-ARP_TABLE_PATH = "/proc/net/arp"
-_ARP_FLAG_COMPLETE = 0x02  # ATF_COM in <net/if_arp.h>
 
 
 @dataclass(frozen=True)
@@ -57,33 +56,6 @@ async def resolve_ipv4(address: str) -> str | None:
     return infos[0][4][0] if infos else None
 
 
-def lookup_neighbor_mac(ip: str, table_path: str = ARP_TABLE_PATH) -> str | None:
-    """Return the MAC address the kernel has resolved for ``ip``, if any.
-
-    Reads ``/proc/net/arp``, whose rows look like::
-
-        IP address    HW type  Flags  HW address         Mask  Device
-        192.168.1.20  0x1      0x2    1a:2b:3c:4d:5e:6f  *     wlan0
-    """
-    try:
-        with open(table_path, encoding="ascii", errors="replace") as table:
-            rows = table.read().splitlines()[1:]
-    except OSError:
-        return None
-
-    for row in rows:
-        fields = row.split()
-        if len(fields) < 4 or fields[0] != ip:
-            continue
-        try:
-            complete = int(fields[2], 16) & _ARP_FLAG_COMPLETE
-        except ValueError:
-            continue
-        if complete:
-            return fields[3].upper()
-    return None
-
-
 async def _answers_tcp(ip: str, port: int, timeout: float) -> bool:
     try:
         _, writer = await asyncio.wait_for(asyncio.open_connection(ip, port), timeout)
@@ -105,3 +77,22 @@ async def probe(ip: str) -> ProbeResult:
     )
     mac = lookup_neighbor_mac(ip)
     return ProbeResult(online=any(answers) or mac is not None, mac=mac)
+
+
+async def confirm_mac(ip: str, timeout: float = 1.0) -> str | None:
+    """Return the MAC address of the device at ``ip`` on the local network, if any.
+
+    Sends one empty UDP packet so the kernel looks the address up, then reads
+    the answer from the neighbour table. Used to check that a device answering
+    to a PC's name really is that PC.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.setblocking(False)
+        with contextlib.suppress(OSError):
+            sock.sendto(b"", (ip, 9))
+    deadline = asyncio.get_running_loop().time() + timeout
+    while True:
+        mac = lookup_neighbor_mac(ip)
+        if mac or asyncio.get_running_loop().time() >= deadline:
+            return mac
+        await asyncio.sleep(0.1)

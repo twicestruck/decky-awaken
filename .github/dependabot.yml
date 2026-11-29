@@ -1,0 +1,14 @@
+# Monthly update pull requests for the tools used to build and test Awaken.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dependencies:
+        update-types: [minor, patch]

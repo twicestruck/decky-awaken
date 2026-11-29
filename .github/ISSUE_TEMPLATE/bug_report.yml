@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Awaken doesn't work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: awaken-version
+    attributes:
+      label: Awaken version
+      description: Shown in Decky's settings under Plugins.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: decky-version
+    attributes:
+      label: Decky Loader and SteamOS versions
+      placeholder: "Decky 3.1.0, SteamOS 3.7 Stable"
+  - type: dropdown
+    id: pc
+    attributes:
+      label: The PC you're waking
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Other
+  - type: checkboxes
+    id: setup
+    attributes:
+      label: Setup
+      options:
+        - label: The PC is connected with an Ethernet cable.
+        - label: I followed the PC setup guide (docs/pc-setup.md).
+        - label: I'm using "Away from home" with Tailscale.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log
+      description: The newest file in `~/homebrew/logs/awaken/` on the Steam Deck. It contains your PCs' names and MAC addresses and your Tailscale device names, so remove anything you'd rather not share.
+      render: text

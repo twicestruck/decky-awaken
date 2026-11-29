@@ -13,7 +13,7 @@ interface SetupGuideModalProps {
   closeModal?: () => void;
 }
 
-/** Short checklist for switching on Wake-on-LAN. The README has the full guide. */
+/** Short checklist for switching on Wake-on-LAN. docs/pc-setup.md has the full guide. */
 export function SetupGuideModal({ closeModal }: SetupGuideModalProps) {
   return (
     <ModalRoot closeModal={closeModal} onCancel={closeModal}>
@@ -41,12 +41,15 @@ export function SetupGuideModal({ closeModal }: SetupGuideModalProps) {
             › Choose what the power buttons do.
           </li>
           <li>
-            <b>Find its addresses</b> in Settings › Network & internet › Ethernet: "IPv4 address"
-            and "Physical address (MAC)".
+            <b>Add it in Awaken:</b> with the PC on, select Add PC and pick it from the list.
           </li>
         </ol>
         <p style={{ ...hintStyle, marginBottom: 0 }}>
-          Keep your Steam Deck on the same network as the PC.
+          To wake your PC when you're away from home, you also need Tailscale on your Steam Deck
+          and an always-on Tailscale device at home, such as your router.
+        </p>
+        <p style={{ ...hintStyle, marginBottom: 0 }}>
+          Full guide, with settings for each PC brand: github.com/twicestruck/decky-awaken
         </p>
       </DialogBody>
       <DialogFooter>

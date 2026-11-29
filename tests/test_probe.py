@@ -1,35 +1,8 @@
 import asyncio
-import os
-import tempfile
 import unittest
 from unittest import mock
 
-from deck_wol import probe
-
-ARP_TABLE = """\
-IP address       HW type     Flags       HW address            Mask     Device
-192.168.1.1      0x1         0x2         aa:bb:cc:dd:ee:01     *        wlan0
-192.168.1.20     0x1         0x2         1a:2b:3c:4d:5e:6f     *        wlan0
-192.168.1.30     0x1         0x0         00:00:00:00:00:00     *        wlan0
-"""
-
-
-class LookupNeighborMacTests(unittest.TestCase):
-    def setUp(self):
-        handle, self.path = tempfile.mkstemp()
-        with os.fdopen(handle, "w") as table:
-            table.write(ARP_TABLE)
-        self.addCleanup(os.remove, self.path)
-
-    def test_returns_mac_for_completed_entry(self):
-        self.assertEqual(probe.lookup_neighbor_mac("192.168.1.20", self.path), "1A:2B:3C:4D:5E:6F")
-
-    def test_ignores_incomplete_and_missing_entries(self):
-        self.assertIsNone(probe.lookup_neighbor_mac("192.168.1.30", self.path))
-        self.assertIsNone(probe.lookup_neighbor_mac("192.168.1.40", self.path))
-
-    def test_missing_table_is_not_an_error(self):
-        self.assertIsNone(probe.lookup_neighbor_mac("192.168.1.20", "/nonexistent/arp"))
+from awaken import probe
 
 
 class ResolveIpv4Tests(unittest.TestCase):
@@ -75,6 +48,23 @@ class ProbeTests(unittest.TestCase):
         result = self.run_probe(connect_error=OSError("host unreachable"))
         self.assertFalse(result.online)
         self.assertIsNone(result.mac)
+
+
+class ConfirmMacTests(unittest.IsolatedAsyncioTestCase):
+    async def test_waits_for_the_kernel_to_learn_the_mac(self):
+        answers = iter([None, None, "1A:2B:3C:4D:5E:6F"])
+        with (
+            mock.patch.object(probe.socket, "socket"),
+            mock.patch.object(probe, "lookup_neighbor_mac", side_effect=lambda ip: next(answers)),
+        ):
+            self.assertEqual(await probe.confirm_mac("192.168.1.20"), "1A:2B:3C:4D:5E:6F")
+
+    async def test_gives_up_when_nothing_answers(self):
+        with (
+            mock.patch.object(probe.socket, "socket"),
+            mock.patch.object(probe, "lookup_neighbor_mac", return_value=None),
+        ):
+            self.assertIsNone(await probe.confirm_mac("192.168.1.20", timeout=0.15))
 
 
 if __name__ == "__main__":

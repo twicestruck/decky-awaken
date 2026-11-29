@@ -1,7 +1,33 @@
 {
-  "name": "deck-wol",
+  "name": "decky-awaken",
   "version": "0.1.0",
-  "description": "Wake your PC from your Steam Deck with Wake-on-LAN, and see whether it is on.",
+  "private": true,
+  "description": "Decky Loader plugin that wakes your PC from your Steam Deck with Wake-on-LAN, at home or from anywhere with Tailscale, and shows whether it's on. Nothing to install on the PC.",
+  "keywords": [
+    "decky",
+    "decky-plugin",
+    "decky-loader",
+    "steam-deck",
+    "steamdeck",
+    "steamos",
+    "wake-on-lan",
+    "wakeonlan",
+    "wol",
+    "magic-packet",
+    "tailscale",
+    "remote-play",
+    "moonlight"
+  ],
+  "homepage": "https://github.com/twicestruck/decky-awaken#readme",
+  "bugs": {
+    "url": "https://github.com/twicestruck/decky-awaken/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twicestruck/decky-awaken.git"
+  },
+  "license": "BSD-3-Clause",
+  "author": "twicestruck",
   "type": "module",
   "scripts": {
     "build": "rollup -c",
@@ -10,22 +36,11 @@
     "test": "python3 -m unittest discover -s tests -t .",
     "package": "pnpm run build && sh scripts/package.sh"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/twicestruck/deck-wol.git"
+  "dependencies": {
+    "@decky/api": "^1.1.3",
+    "react-icons": "^5.3.0",
+    "tslib": "^2.7.0"
   },
-  "keywords": [
-    "decky",
-    "plugin",
-    "steam-deck",
-    "wake-on-lan"
-  ],
-  "author": "twicestruck",
-  "license": "BSD-3-Clause",
-  "bugs": {
-    "url": "https://github.com/twicestruck/deck-wol/issues"
-  },
-  "homepage": "https://github.com/twicestruck/deck-wol#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
     "@decky/ui": "^5.0.2",
@@ -34,11 +49,6 @@
     "rollup": "^4.53.3",
     "typescript": "^5.9.3"
   },
-  "dependencies": {
-    "@decky/api": "^1.1.3",
-    "react-icons": "^5.3.0",
-    "tslib": "^2.7.0"
-  },
   "pnpm": {
     "peerDependencyRules": {
       "ignoreMissing": [
@@ -46,6 +56,9 @@
         "react-dom"
       ]
     }
+  },
+  "engines": {
+    "node": ">=20"
   },
   "packageManager": "pnpm@9.15.9"
 }

@@ -12,10 +12,12 @@ import re
 
 MAX_NAME_LENGTH = 40
 MAX_HOSTNAME_LENGTH = 253
+MAX_RELAY_NAME_LENGTH = 64
 
 _MAC_SEPARATORS = re.compile(r"[\s:.\-]")
 _HEX_12 = re.compile(r"[0-9A-Fa-f]{12}")
 _HOSTNAME_LABEL = re.compile(r"(?!-)[A-Za-z0-9-]{1,63}(?<!-)")
+_RELAY_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 class ValidationError(ValueError):
@@ -93,6 +95,47 @@ def normalize_address(value: object) -> str | None:
             "address", "That address can't belong to a PC. Check it and try again."
         )
     return str(ip)
+
+
+def normalize_device_name(value: object) -> str | None:
+    """Return a PC's network name (its Windows "Device name"), or ``None`` if blank.
+
+    Accepts ``GamingPC`` or ``GamingPC.local`` and keeps the user's spelling for
+    display; lookups ignore case.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValidationError("hostname", "Enter the PC's device name, like DESKTOP-ABC1234.")
+
+    name = value.strip().rstrip(".")
+    if name.lower().endswith(".local"):
+        name = name[: -len(".local")]
+    if not name:
+        return None
+    if not _HOSTNAME_LABEL.fullmatch(name):
+        raise ValidationError(
+            "hostname",
+            "Enter the PC's device name, like DESKTOP-ABC1234. "
+            "It only has letters, numbers and hyphens.",
+        )
+    return name
+
+
+def normalize_tailscale_device(
+    device_id: object, device_name: object, field: str = "relay"
+) -> tuple[str | None, str | None]:
+    """Validate a Tailscale device chosen in a PC's settings, or ``(None, None)`` for none.
+
+    ``field`` is the form field to report problems on.
+    """
+    if device_id in (None, ""):
+        return None, None
+    if not isinstance(device_id, str) or not _RELAY_ID.fullmatch(device_id):
+        raise ValidationError(field, "Choose the Tailscale device again.")
+
+    display = device_name.strip() if isinstance(device_name, str) else ""
+    return device_id, display[:MAX_RELAY_NAME_LENGTH] or "Tailscale device"
 
 
 def is_ipv4(address: str | None) -> bool:

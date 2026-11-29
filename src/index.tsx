@@ -16,15 +16,15 @@ export default definePlugin(() => {
           ? { title: `${pcName} is on`, body: "It's ready to use." }
           : {
               title: `${pcName} didn't turn on`,
-              body: "Open Deck WoL and check the setup guide.",
+              body: "Open Awaken and check the setup guide.",
             },
       );
     },
   );
 
   return {
-    name: "Deck WoL",
-    titleView: <div className={staticClasses.Title}>Deck WoL</div>,
+    name: "Awaken",
+    titleView: <div className={staticClasses.Title}>Awaken</div>,
     content: <Content />,
     icon: <FaPowerOff />,
     onDismount() {

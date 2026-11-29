@@ -1,36 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-
 import { getStatuses, PcStatus } from "../backend";
+import { usePolled } from "./usePolled";
 
-const POLL_INTERVAL_MS = 5000;
+// Checks by name are cheap and accurate, so status can follow the PC closely.
+const POLL_INTERVAL_MS = 2000;
+const TIMEOUT_MS = 15_000;
+const NONE: Record<string, PcStatus> = {};
 
-/**
- * Polls the status of every saved PC while `enabled` is true (the Quick Access
- * Menu is open), so the plugin causes no network traffic in the background.
- */
+/** The status of every saved PC, checked while the Quick Access Menu is open. */
 export function useStatuses(enabled: boolean) {
-  const [statuses, setStatuses] = useState<Record<string, PcStatus>>({});
-  const inFlight = useRef(false);
-
-  const refresh = useCallback(async () => {
-    // A check can take a couple of seconds; never stack them up.
-    if (inFlight.current) return;
-    inFlight.current = true;
-    try {
-      setStatuses(await getStatuses());
-    } catch (error) {
-      console.error("Deck WoL: status check failed", error);
-    } finally {
-      inFlight.current = false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) return;
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), POLL_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [enabled, refresh]);
-
-  return { statuses, refresh };
+  const { value, failing, refresh } = usePolled(
+    getStatuses,
+    enabled,
+    POLL_INTERVAL_MS,
+    TIMEOUT_MS,
+    "status check",
+  );
+  return { statuses: value ?? NONE, failing, refresh };
 }

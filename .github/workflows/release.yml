@@ -6,18 +6,30 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  # The same lint, tests and typecheck as every push to main.
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  # Builds with read-only access, so nothing in the build can change the
+  # repository or its releases.
+  build:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
-      - name: Run backend tests
-        run: python -m unittest discover -s tests -t .
+          persist-credentials: false
+          fetch-depth: 0  # To check the tag is on main.
+
+      - name: Check the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
 
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -34,10 +46,38 @@ jobs:
             exit 1
           fi
 
-      - run: pnpm run typecheck
       - run: pnpm run package
+
+      - name: Write checksum
+        run: cd out && sha256sum Awaken.zip > Awaken.zip.sha256
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            out/Awaken.zip
+            out/Awaken.zip.sha256
+          if-no-files-found: error
+
+  # Only this job can write, and it runs none of the project's code.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: out
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/deck-wol.zip --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          # A tag like v1.1.0-rc.1 is a pre-release, so the install link
+          # (the latest full release) doesn't pick it up.
+          extra=()
+          case "$GITHUB_REF_NAME" in *-*) extra+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" out/Awaken.zip out/Awaken.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --title "Awaken $GITHUB_REF_NAME" --generate-notes "${extra[@]}"

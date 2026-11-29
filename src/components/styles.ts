@@ -14,6 +14,8 @@ export const stateColors: Record<PcState, string> = {
   online: colors.online,
   waking: colors.waking,
   offline: colors.inactive,
+  away: colors.inactive,
+  no_network: colors.inactive,
   unknown: colors.inactive,
 };
 

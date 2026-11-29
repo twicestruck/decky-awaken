@@ -11,6 +11,8 @@ from __future__ import annotations
 import contextlib
 import socket
 
+from .network import home_interface_address, local_address_for
+
 BROADCAST_ADDRESS = "255.255.255.255"
 WOL_PORT = 9  # The "discard" port, the conventional Wake-on-LAN port.
 SEND_COUNT = 3  # UDP has no delivery guarantee, so send a few copies.
@@ -24,33 +26,20 @@ def build_magic_packet(mac: str) -> bytes:
     return b"\xff" * 6 + mac_bytes * 16
 
 
-def local_address_for(target_ip: str) -> str | None:
-    """Return this device's IPv4 address on the network that leads to ``target_ip``.
-
-    Connecting a UDP socket sends nothing; it only asks the kernel which route
-    and source address it would use.
-    """
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-            probe.connect((target_ip, WOL_PORT))
-            return probe.getsockname()[0]
-    except OSError:
-        return None
-
-
 def send_magic_packet(mac: str, target_ip: str | None = None) -> None:
     """Broadcast a magic packet for ``mac`` on the local network.
 
-    If the PC's last known IPv4 address is given, the broadcast is sent from
-    the network interface that reaches it (useful when the Deck has more than
-    one connection, like Wi-Fi plus a dock), and a copy is also sent straight
-    to that address.
+    The broadcast is sent from the network interface that reaches the PC's
+    last known IPv4 address if it's given (useful when the Deck has more than
+    one connection, like Wi-Fi plus a dock), or else the router's. Without
+    that, a VPN's default route could take it. A copy is also sent straight to
+    the PC's address.
 
     Raises :class:`OSError` if the packet can't be sent at all, for example
     when the Deck isn't connected to a network.
     """
     packet = build_magic_packet(mac)
-    source = local_address_for(target_ip) if target_ip else None
+    source = local_address_for(target_ip) if target_ip else home_interface_address()
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)

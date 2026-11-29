@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup help
+    url: https://github.com/twicestruck/decky-awaken/blob/main/docs/pc-setup.md
+    about: Most wake-up problems are PC settings. The PC setup guide covers them.

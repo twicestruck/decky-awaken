@@ -1,11 +1,13 @@
 import unittest
 
-from deck_wol.validation import (
+from awaken.validation import (
     ValidationError,
     is_ipv4,
     normalize_address,
+    normalize_device_name,
     normalize_mac,
     normalize_name,
+    normalize_tailscale_device,
 )
 
 
@@ -88,6 +90,44 @@ class IsIpv4Tests(unittest.TestCase):
         self.assertTrue(is_ipv4("192.168.1.20"))
         self.assertFalse(is_ipv4("gaming-pc"))
         self.assertFalse(is_ipv4(None))
+
+
+class NormalizeDeviceNameTests(unittest.TestCase):
+    def test_accepts_windows_device_names(self):
+        self.assertEqual(normalize_device_name(" GamingPC "), "GamingPC")
+        self.assertEqual(normalize_device_name("DESKTOP-ABC1234.local"), "DESKTOP-ABC1234")
+        self.assertEqual(normalize_device_name("gamingpc.LOCAL."), "gamingpc")
+
+    def test_blank_means_no_name(self):
+        for value in (None, "", "  ", ".local"):
+            with self.subTest(value=value):
+                self.assertIsNone(normalize_device_name(value))
+
+    def test_rejects_names_a_pc_cannot_have(self):
+        for value in ("my pc", "pc.lan", "-pc", "pc_1", "x" * 64, 42):
+            with self.subTest(value=value), self.assertRaises(ValidationError) as caught:
+                normalize_device_name(value)
+            self.assertEqual(caught.exception.field, "hostname")
+
+
+class NormalizeRelayTests(unittest.TestCase):
+    def test_off_when_not_chosen(self):
+        self.assertEqual(normalize_tailscale_device(None, "anything"), (None, None))
+        self.assertEqual(normalize_tailscale_device("", ""), (None, None))
+
+    def test_keeps_the_id_and_a_display_name(self):
+        self.assertEqual(
+            normalize_tailscale_device("nAbc123CNTRL", " home-router "),
+            ("nAbc123CNTRL", "home-router"),
+        )
+        self.assertEqual(
+            normalize_tailscale_device("nAbc123CNTRL", None), ("nAbc123CNTRL", "Tailscale device")
+        )
+
+    def test_rejects_odd_ids(self):
+        with self.assertRaises(ValidationError) as caught:
+            normalize_tailscale_device("../etc", "x", "relay")
+        self.assertEqual(caught.exception.field, "relay")
 
 
 if __name__ == "__main__":

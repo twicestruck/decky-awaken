@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" width="720" height="250" role="img" aria-labelledby="title desc">
+  <title id="title">How Awaken wakes your PC at home</title>
+  <desc id="desc">The Steam Deck sends a magic packet through the router to the PC, which wakes up. To show status, the Deck asks for the PC's name every two seconds, and an awake PC answers.</desc>
+  <style>
+    .bg { fill: #ffffff; stroke: #d1d9e0; stroke-width: 1; }
+    .text { fill: #1f2328; font: 600 15px -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .sub { fill: #59636e; font: 400 12.5px -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .label { fill: #1f2328; font: 500 13px -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .link { fill: #59636e; font: 400 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+    .box { fill: #f6f8fa; stroke: #d1d9e0; stroke-width: 1.5; }
+    .pc { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.5; }
+    .wire { stroke: #818b98; stroke-width: 2; }
+    .wake { stroke: #0969da; stroke-width: 2.5; fill: none; }
+    .status { stroke: #1a7f37; stroke-width: 2.5; fill: none; stroke-dasharray: 6 5; }
+    .wake-head { fill: #0969da; }
+    .status-head { fill: #1a7f37; }
+    .badge-wake { fill: #0969da; }
+    .badge-status { fill: #1a7f37; }
+    .badge-text { fill: #ffffff; font: 700 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #3d444d; }
+      .text, .label { fill: #f0f6fc; }
+      .sub, .link { fill: #9198a1; }
+      .box { fill: #151b23; stroke: #3d444d; }
+      .pc { fill: #0f2d1b; stroke: #3fb950; }
+      .wire { stroke: #656c76; }
+      .wake { stroke: #4493f8; }
+      .status { stroke: #3fb950; }
+      .wake-head, .badge-wake { fill: #4493f8; }
+      .status-head, .badge-status { fill: #3fb950; }
+      .badge-text { fill: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="wake-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="wake-head"/>
+    </marker>
+    <marker id="status-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="status-head"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="99.8%" height="99.6%" rx="12" class="bg"/>
+
+  <!-- Wake: Deck to PC over the top -->
+  <path d="M95,80 V44 H625 V76" class="wake" marker-end="url(#wake-arrow)"/>
+  <circle cx="190" cy="44" r="10" class="badge-wake"/>
+  <text x="190" y="48" text-anchor="middle" class="badge-text">1</text>
+  <text x="208" y="35" class="label">Wake up: a "magic packet" with the PC's MAC address</text>
+
+  <!-- Status: both ways along the bottom -->
+  <path d="M95,154 V200 H625 V154" class="status" marker-start="url(#status-arrow)" marker-end="url(#status-arrow)"/>
+  <circle cx="190" cy="200" r="10" class="badge-status"/>
+  <text x="190" y="204" text-anchor="middle" class="badge-text">2</text>
+  <text x="208" y="226" class="label">Status, every 2 s: "Who is DESKTOP-PC?" An awake PC answers.</text>
+
+  <!-- Network links -->
+  <line x1="170" y1="115" x2="285" y2="115" class="wire"/>
+  <text x="227" y="107" text-anchor="middle" class="link">Wi-Fi</text>
+  <line x1="435" y1="115" x2="550" y2="115" class="wire"/>
+  <text x="492" y="107" text-anchor="middle" class="link">cable</text>
+
+  <!-- Devices -->
+  <rect x="20" y="80" width="150" height="70" rx="10" class="box"/>
+  <text x="95" y="111" text-anchor="middle" class="text">Steam Deck</text>
+  <text x="95" y="132" text-anchor="middle" class="sub">with Awaken</text>
+
+  <rect x="285" y="80" width="150" height="70" rx="10" class="box"/>
+  <text x="360" y="111" text-anchor="middle" class="text">Router</text>
+  <text x="360" y="132" text-anchor="middle" class="sub">your home network</text>
+
+  <rect x="550" y="80" width="150" height="70" rx="10" class="pc"/>
+  <text x="625" y="111" text-anchor="middle" class="text">Your PC</text>
+  <text x="625" y="132" text-anchor="middle" class="sub">nothing installed</text>
+</svg>
