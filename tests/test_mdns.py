@@ -164,6 +164,14 @@ class ResolveTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await mdns.resolve(["", "  "]), {})
         open_socket.assert_not_called()
 
+    def test_socket_only_listens_for_mdns_multicast(self):
+        # Bound to the group address, not to every address: packets sent
+        # straight to port 5353 from another network never arrive.
+        with mock.patch.object(mdns.socket, "socket") as socket_class:
+            sock = mdns._open_socket("192.168.1.5")
+        self.assertIs(sock, socket_class.return_value)
+        sock.bind.assert_called_once_with(("224.0.0.251", 5353))
+
     async def test_socket_problems_are_reported(self):
         with (
             mock.patch.object(mdns, "_open_socket", side_effect=OSError(98, "in use")),
