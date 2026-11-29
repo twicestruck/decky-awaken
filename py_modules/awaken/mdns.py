@@ -171,7 +171,11 @@ def _open_socket(interface_ip: str | None) -> socket.socket:
             # Only needed to share the port with macOS's own mDNS service when
             # developing on a Mac. Linux shares it with SO_REUSEADDR.
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
-        sock.bind(("", MDNS_PORT))
+        # Bound to the mDNS group address rather than to every address, so only
+        # mDNS's multicast traffic arrives here, not packets sent straight to
+        # this port from any network the Deck is on (such as Tailscale).
+        # Answers to a query sent from port 5353 are multicast too (RFC 6762).
+        sock.bind((MDNS_GROUP, MDNS_PORT))
         sock.setsockopt(
             socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, socket.inet_aton(MDNS_GROUP) + interface
         )
