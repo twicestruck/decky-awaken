@@ -51,12 +51,28 @@ jobs:
       - name: Write checksum
         run: cd out && sha256sum Awaken.zip > Awaken.zip.sha256
 
+      # The release notes are this version's section of CHANGELOG.md.
+      - name: Write release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && !/^\[[^]]*\]: / { print }
+          ' CHANGELOG.md > out/release-notes.md
+          if ! grep -q '[^[:space:]]' out/release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          echo "To install or update, follow the [install guide](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/install.md)." >> out/release-notes.md
+
       - uses: actions/upload-artifact@v7
         with:
           name: release
           path: |
             out/Awaken.zip
             out/Awaken.zip.sha256
+            out/release-notes.md
           if-no-files-found: error
 
   # Only this job can write, and it runs none of the project's code.
@@ -80,4 +96,5 @@ jobs:
           extra=()
           case "$GITHUB_REF_NAME" in *-*) extra+=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" out/Awaken.zip out/Awaken.zip.sha256 \
-            --repo "$GITHUB_REPOSITORY" --title "Awaken $GITHUB_REF_NAME" --generate-notes "${extra[@]}"
+            --repo "$GITHUB_REPOSITORY" --title "Awaken $GITHUB_REF_NAME" \
+            --notes-file out/release-notes.md "${extra[@]}"

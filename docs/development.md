@@ -70,7 +70,7 @@ The backend uses only the Python standard library and never imports `decky` outs
    git tag v0.1.0 && git push origin v0.1.0
    ```
 
-3. GitHub Actions runs all the checks, builds the plugin and publishes a release with `Awaken.zip` and its SHA-256 checksum. The tag must be on `main`. A tag with a hyphen, like `v1.1.0-rc.1`, becomes a pre-release, so the install link (which always points to the latest full release) doesn't pick it up.
+3. GitHub Actions runs all the checks, builds the plugin and publishes a release with `Awaken.zip` and its SHA-256 checksum. The release notes are the version's section of the changelog. The tag must be on `main`. A tag with a hyphen, like `v1.1.0-rc.1`, becomes a pre-release, so the install link (which always points to the latest full release) doesn't pick it up.
 
 Published releases can't be changed (release immutability is on), so to fix one, release a new version.
 
