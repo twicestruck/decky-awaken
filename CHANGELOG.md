@@ -2,7 +2,7 @@
 
 All notable changes to Awaken are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-11-30
 
 ### Security
 
@@ -23,4 +23,5 @@ First public release.
 - Awaken says so when a VPN or Tailscale exit node stops the Steam Deck from reaching the home network, and wakes the PC through Tailscale meanwhile.
 - Step-by-step guides: installing, PC setup with links for each motherboard and PC brand, waking from anywhere, and troubleshooting.
 
+[0.1.1]: https://github.com/twicestruck/decky-awaken/releases/tag/v0.1.1
 [0.1.0]: https://github.com/twicestruck/decky-awaken/releases/tag/v0.1.0
